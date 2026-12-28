@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import donmani.donmani_server.common.exception.ApiErrorCode;
+import donmani.donmani_server.common.exception.ApiException;
 import donmani.donmani_server.expense.dto.*;
 import donmani.donmani_server.expense.entity.CategoryType;
 import donmani.donmani_server.expense.entity.FlagType;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import donmani.donmani_server.expense.entity.Expense;
 import donmani.donmani_server.expense.repository.ExpenseRepository;
 import donmani.donmani_server.user.entity.User;
+import donmani.donmani_server.user.repository.UserRepository;
 import donmani.donmani_server.user.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,7 @@ public class ExpenseService {
 
 	private final ExpenseRepository expenseRepository;
 	private final UserService userService;
+	private final UserRepository userRepository;
 	private final FeedbackService feedbackService;
 	private final RewardService rewardService;
 
@@ -40,7 +44,10 @@ public class ExpenseService {
 
 	@Transactional
 	public void addExpense(ExpenseRequestDTO request) {
-		Long userId = userService.getUserIdByUserKey(request.getUserKey());
+		// 선물 열기와 같은 순서로 사용자 행을 먼저 잠근다.
+		User user = userRepository.findByIdentifierForUpdate(request.getUserKey())
+			.orElseThrow(() -> ApiException.of(ApiErrorCode.USER_NOT_FOUND));
+		Long userId = user.getId();
 		LocalDateTime localDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
 
 		List<Expense> expenses = request.getRecords().stream()
@@ -75,9 +82,9 @@ public class ExpenseService {
 		expenseRepository.saveAll(expenses);
 
 		// 피드백 카드 받기 & 선물 받기
-		feedbackService.addFeedback(request);
-		feedbackService.openFeedback(request);
-		rewardService.acquireRandomItems(request.getUserKey(), request.getRecords().get(0).getDate());
+		feedbackService.addFeedback(user, request.getRecords().get(0).getDate());
+		feedbackService.openFeedback(user);
+		rewardService.acquireRandomItems(user);
 	}
 
 

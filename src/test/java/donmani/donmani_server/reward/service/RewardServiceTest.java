@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -53,25 +52,14 @@ class RewardServiceTest {
     private RewardService rewardService;
 
     @Test
-    void acquireRandomItemsUsesLockedUserAndDoesNotGrantVisibleItemWhenCountIsAtMax() {
+    void acquireRandomItemsDoesNotGrantVisibleItemWhenCountIsAtMax() {
         User user = user(1L, "user-1");
-        when(userRepository.findByIdentifierForUpdate("user-1")).thenReturn(Optional.of(user));
         when(userItemRepository.countVisibleItemsByUser(user)).thenReturn(12L);
 
-        rewardService.acquireRandomItems("user-1", LocalDate.of(2026, 7, 23));
+        rewardService.acquireRandomItems(user);
 
-        verify(userRepository).findByIdentifierForUpdate("user-1");
         verify(userItemRepository, never()).save(any(UserItem.class));
         verify(rewardItemRepository, never()).findAllVisibleItemsExcludingDefaults();
-    }
-
-    @Test
-    void acquireRandomItemsKeepsUserNotFoundBehaviorWithLockedLookup() {
-        when(userRepository.findByIdentifierForUpdate("missing-user")).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> rewardService.acquireRandomItems("missing-user", LocalDate.of(2026, 7, 23)))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessage("USER NOT FOUND");
     }
 
     @Test

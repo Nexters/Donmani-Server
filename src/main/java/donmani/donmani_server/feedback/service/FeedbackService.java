@@ -1,5 +1,6 @@
 package donmani.donmani_server.feedback.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -14,7 +15,6 @@ import donmani.donmani_server.reward.repository.UserItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import donmani.donmani_server.expense.dto.ExpenseRequestDTO;
 import donmani.donmani_server.expense.entity.Expense;
 import donmani.donmani_server.feedback.dto.FeedbackOpenResponseDTO;
 import donmani.donmani_server.feedback.provider.FeedbackTemplate;
@@ -35,15 +35,11 @@ public class FeedbackService {
 	private final UserItemRepository userItemRepository;
 
 	@Transactional
-	public void addFeedback(ExpenseRequestDTO requestDTO) {
+	public void addFeedback(User user, LocalDate recordDate) {
 		LocalDateTime localDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
 
-		// 유저 정보 확인
-		String userKey = requestDTO.getUserKey();
-		User user = userService.getUser(userKey);
-
 		// 오늘 기록된 소비 확인
-		LocalDateTime createdAt = requestDTO.getRecords().get(0).getDate().atStartOfDay(); // 실제 생성일자말고 사용자가 기록하려는 일자
+		LocalDateTime createdAt = recordDate.atStartOfDay(); // 실제 생성일자말고 사용자가 기록하려는 일자
 
 		// 획득한 피드백 카드가 12개 이상 -> 피드백 카드를 생성하지 않음
 		List<Feedback> feedbacks = feedbackRepository.findFeedbacksByUserId(user.getId());
@@ -109,10 +105,8 @@ public class FeedbackService {
 		return feedbacks == null || feedbacks.isEmpty() ? true : false;
 	}
 
-	public void openFeedback(ExpenseRequestDTO request) {
+	public void openFeedback(User user) {
 		LocalDateTime localDateTime = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
-
-		User user = userService.getUser(request.getUserKey());
 
 		// 1. 열지 않은 피드백 확인
 		//  - 최근 생성된 피드백부터 내림차순으로 정렬
