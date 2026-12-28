@@ -1,6 +1,7 @@
 package donmani.donmani_server.expense.controller;
 
 import donmani.donmani_server.expense.dto.*;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,10 +76,9 @@ public class ExpenseController {
 	public ResponseEntity<HttpStatusDTO<Void>> addExpenseV1(@RequestBody ExpenseRequestDTO request) {
 		try {
 			expenseService.addExpense(request);
-			// 1. 소비 기록 성공 -> 201
 			return ResponseEntity.ok(HttpStatusDTO.response(HttpStatus.CREATED.value(), "성공", null));
-		} catch (Exception e) {
-			throw ApiException.of(ApiErrorCode.USER_NOT_FOUND, e);
+		} catch (PessimisticLockingFailureException e) {
+			throw ApiException.of(ApiErrorCode.EXPENSE_LOCK_FAILED, e);
 		}
 	}
 

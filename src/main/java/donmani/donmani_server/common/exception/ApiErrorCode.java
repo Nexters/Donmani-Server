@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 
 public enum ApiErrorCode {
 	USER_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR.value(), "유저 정보 없음", HttpStatus.OK),
+	EXPENSE_LOCK_FAILED(HttpStatus.INTERNAL_SERVER_ERROR.value(), "소비 기록 잠금 획득 실패", HttpStatus.OK),
 	FEEDBACK_NOT_AVAILABLE(HttpStatus.INTERNAL_SERVER_ERROR.value(), "모든 피드백을 열었습니다.", HttpStatus.OK),
 	FORTUNE_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "운세 정보 없음", HttpStatus.OK),
 	FORTUNE_READ_NOT_FOUND(HttpStatus.NOT_FOUND.value(), null, HttpStatus.OK),

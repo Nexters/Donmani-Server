@@ -16,6 +16,7 @@ import donmani.donmani_server.user.entity.User;
 import donmani.donmani_server.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
@@ -35,12 +36,10 @@ public class RewardService {
 
     /**
      * 기록과 동시에 선물 획득
-     * @param userKey
+     * @param user 소비 기록 트랜잭션에서 쓰기 잠금을 획득한 사용자
      */
-    @Transactional
-    public void acquireRandomItems(String userKey, LocalDate reqDate) {
-        User user = userRepository.findByIdentifierForUpdate(userKey).orElseThrow(() -> new RuntimeException("USER NOT FOUND"));
-
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void acquireRandomItems(User user) {
         long visibleItemCount = userItemRepository.countVisibleItemsByUser(user);
         if(visibleItemCount >= MAX_REWARD) {
             // 인당 최대 12개의 선물 생성 가능

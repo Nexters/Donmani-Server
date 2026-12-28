@@ -51,6 +51,8 @@ public class FCMService {
 
 			Optional<FCMToken> currentUserToken = fcmTokenRepository.findByUser(user);
 			if (currentUserToken.isPresent()) {
+				// 이전 소유자의 cascade가 삭제된 토큰을 다시 저장하지 않도록 참조를 해제한다.
+				existingToken.getUser().setFcmToken(null);
 				fcmTokenRepository.delete(existingToken);
 				fcmTokenRepository.flush();
 
